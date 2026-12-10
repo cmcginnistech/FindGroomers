@@ -12,6 +12,8 @@ if str(ROOT) not in sys.path:
 import streamlit as st
 from sqlmodel import Session, select
 
+from moego_leads.browser import on_streamlit_cloud
+from moego_leads.capture import capture_block_reason, capture_leads, configured_capture_password
 from moego_leads.config import Config
 from moego_leads.db import get_engine, loads, utcnow
 from moego_leads.models import Business
@@ -40,14 +42,13 @@ def main() -> None:
         "Outreach mail still has to meet CAN-SPAM."
     )
     config = Config.load()
-    if not config.database_path.exists():
-        st.info("No database yet. From this folder, run `python -m moego_leads run-all` or the individual commands.")
-        return
-
-    with Session(get_engine(config)) as session:
-        businesses = list(session.exec(select(Business)).all())
+    businesses: list[Business] = []
+    if config.database_path.exists():
+        with Session(get_engine(config)) as session:
+            businesses = list(session.exec(select(Business)).all())
+    _capture_panel(config, has_businesses=bool(businesses))
     if not businesses:
-        st.info("The database has no businesses yet. Run verify and extract first.")
+        st.info("No leads yet. Use Capture leads above to find booking pages and save them.")
         return
 
     states = sorted({row.state or "Unknown" for row in businesses})
@@ -91,6 +92,83 @@ def main() -> None:
     )
     selected = next(row for row in visible if row.id == selected_id)
     _detail(config, selected)
+
+
+def _capture_panel(config: Config, has_businesses: bool) -> None:
+    on_cloud = on_streamlit_cloud()
+    with st.expander("Capture leads", expanded=not has_businesses):
+        st.caption(
+            "Finds public MoeGo booking pages, opens each one, and saves the business info a visitor can see. "
+            "Seeds and Common Crawl need no API key. Search needs a SerpAPI or Brave key in Secrets or .env."
+        )
+        if on_cloud:
+            st.caption(
+                "Leads captured on this hosted app stay until it restarts. Download the database "
+                "and commit data/leads.sqlite if the next deploy should keep them."
+            )
+        configured = configured_capture_password()
+        supplied = ""
+        if on_cloud or configured:
+            supplied = st.text_input("Capture password", type="password")
+        if on_cloud and not configured:
+            st.warning(
+                "Set CAPTURE_PASSWORD in the app's Secrets on share.streamlit.io, then reboot the app. "
+                "This URL is public, so capture stays off until that password exists."
+            )
+        states = st.text_input("States", value="TX,FL,CA")
+        sources = st.multiselect(
+            "Sources",
+            ["seeds", "commoncrawl", "search", "reverse"],
+            default=["seeds", "commoncrawl"],
+        )
+        limit = st.number_input("Booking pages to open", min_value=1, max_value=200, value=10, step=1)
+        force = st.checkbox("Recheck pages that were opened recently")
+        if st.button("Capture leads", type="primary"):
+            reason = capture_block_reason(supplied, configured, on_cloud)
+            if reason:
+                st.error(reason)
+            elif not sources:
+                st.error("Pick at least one source.")
+            else:
+                state_list = [part.strip().upper() for part in states.split(",") if part.strip()]
+                try:
+                    with st.status("Capturing leads…", expanded=True) as status:
+                        st.write("Opening booking pages slowly, the same way the command line does.")
+                        stages = capture_leads(config, state_list, list(sources), int(limit), force)
+                        for name, stats in stages:
+                            st.write(f"**{name}**")
+                            st.json(stats)
+                        status.update(label="Capture finished", state="complete")
+                    st.session_state["capture_stages"] = stages
+                except Exception as exc:
+                    st.exception(exc)
+                else:
+                    st.rerun()
+        remembered = st.session_state.get("capture_stages")
+        if remembered:
+            for name, stats in remembered:
+                st.write(f"**{name}**")
+                st.json(stats)
+        _downloads(config)
+
+
+def _downloads(config: Config) -> None:
+    columns = st.columns(2)
+    if config.database_path.exists():
+        columns[0].download_button(
+            "Download database",
+            data=config.database_path.read_bytes(),
+            file_name="leads.sqlite",
+            mime="application/octet-stream",
+        )
+    csv_path = config.export_dir / "leads.csv"
+    if csv_path.exists():
+        columns[1].download_button(
+            "Download leads.csv",
+            data=csv_path.read_bytes(),
+            file_name="leads.csv",
+            mime="text/csv",
+        )
 
 
 def _detail(config: Config, row: Business) -> None:

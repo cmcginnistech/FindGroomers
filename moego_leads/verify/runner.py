@@ -9,6 +9,7 @@ from datetime import datetime
 
 from sqlmodel import select
 
+from moego_leads.browser import chromium_launch_args
 from moego_leads.config import Config
 from moego_leads.db import as_utc, finish_run, is_fresh, session_scope, start_run, utcnow
 from moego_leads.models import Candidate, RawSnapshot
@@ -123,7 +124,10 @@ async def _verify_all(config: Config, limiter: RateLimiter, rows: list[Candidate
 
     async with async_playwright() as playwright:
         try:
-            browser = await playwright.chromium.launch(headless=True)
+            browser = await playwright.chromium.launch(
+                headless=True,
+                args=chromium_launch_args(),
+            )
         except Exception as exc:
             message = str(exc)
             if "Executable doesn't exist" in message or "browserType.launch" in message:

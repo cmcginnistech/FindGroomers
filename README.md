@@ -106,6 +106,11 @@ business to read the fields and pitch note, then set a status
 That write goes back to SQLite. Checking "Do not contact" sets the flag that
 exports honor.
 
+**Capture leads** in the dashboard runs the same pipeline as `run-all`: discover,
+open booking pages, extract, enrich, score, and export. On your own machine it
+runs as soon as you click it. On the public hosted app it stays off until
+`CAPTURE_PASSWORD` is set in the app's Secrets.
+
 ## Streamlit Community Cloud
 
 Create the app at [share.streamlit.io](https://share.streamlit.io) with:
@@ -114,11 +119,26 @@ Create the app at [share.streamlit.io](https://share.streamlit.io) with:
 - Branch: `main`
 - Main file path: `dashboard.py`
 
-`requirements.txt` is what Community Cloud installs. The crawl stays on your
-machine. The hosted dashboard reads the committed `data/leads.sqlite`. After
-you add leads locally, commit that file again so the next deploy picks them up.
-`.env` and `data/raw/` stay off GitHub. Outreach notes saved only on the hosted
-app are wiped when the app redeploys.
+`requirements.txt` is what Community Cloud installs, including Playwright.
+The first capture on the hosted app downloads Chromium, then opens booking pages
+with the same delay as a local run.
+
+Before the **Capture leads** button will run there, open the app on
+share.streamlit.io, go to Settings → Secrets, and add:
+
+```toml
+CAPTURE_PASSWORD = "a long password you keep private"
+CONTACT_EMAIL = "you@example.com"
+```
+
+Add `SERPAPI_API_KEY` or `BRAVE_SEARCH_API_KEY` in that same file only if you
+want search discovery. Reboot the app after saving secrets. Enter the password
+in the Capture leads panel.
+
+The hosted app reads `data/leads.sqlite` from GitHub when it starts. Leads you
+capture after that live until the app restarts. Download the database from the
+panel and commit `data/leads.sqlite` when you want the next deploy to keep them.
+`.env` and `data/raw/` stay off GitHub.
 
 ## Politeness
 
