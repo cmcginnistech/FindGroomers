@@ -30,6 +30,12 @@ def test_bare_slug_and_booking_urls():
     path_hit = hits_from_text("https://booking.moego.pet/ol/OtherShop/book", "commoncrawl")
     assert [hit.slug for hit in path_hit] == ["OtherShop"]
 
+    tracked = hits_from_text(
+        "https://booking.moego.pet/ol/landing?fbclid=abc&name=GroomedLLC",
+        "commoncrawl",
+    )
+    assert [hit.slug for hit in tracked] == ["GroomedLLC"]
+
     assert hits_from_text("https://booking.moego.pet/ol/landing", "commoncrawl") == []
     assert hits_from_text("https://booking.moego.pet/ol/company", "commoncrawl") == []
     assert hits_from_text("grooming daycare salon", "reverse") == []

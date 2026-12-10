@@ -11,7 +11,7 @@ from moego_leads.db import finish_run, session_scope, start_run, utcnow
 from moego_leads.discover.normalize import dedupe_hits
 from moego_leads.discover.sources import (
     SearchClient,
-    iter_commoncrawl_hits,
+    collect_commoncrawl_hits,
     load_seed_hits,
     reverse_lookup_hits,
 )
@@ -48,16 +48,19 @@ def discover(config: Config, states: list[str] | None = None, sources: list[str]
                 collected.extend(seed_hits)
                 stats["by_source"]["seeds"] = {"hits": len(seed_hits)}
             if "commoncrawl" in selected:
-                crawl_hits = []
                 try:
-                    for hit in iter_commoncrawl_hits(config, client, limiter):
-                        crawl_hits.append(hit)
+                    crawl_hits, crawl_meta = collect_commoncrawl_hits(config, client, limiter)
                 except DomainStopped as exc:
                     logger.error("%s", exc)
                     stats["stopped_domain"] = exc.domain
+                    crawl_hits, crawl_meta = [], {"crawls": 0, "index_errors": 1}
                 crawl_hits = dedupe_hits(crawl_hits)
                 collected.extend(crawl_hits)
-                stats["by_source"]["commoncrawl"] = {"hits": len(crawl_hits)}
+                stats["by_source"]["commoncrawl"] = {
+                    "hits": len(crawl_hits),
+                    "crawls": crawl_meta.get("crawls", 0),
+                    "index_errors": crawl_meta.get("index_errors", 0),
+                }
             if "search" in selected:
                 search = SearchClient(config, client, limiter)
                 try:

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
@@ -18,9 +18,12 @@ from moego_leads.polite import RateLimiter, RobotsCache, polite_get
 logger = logging.getLogger(__name__)
 
 CDX_INFO = "https://index.commoncrawl.org/collinfo.json"
+# Query the page path, not "?name=". The name= prefix makes the Common Crawl
+# index time out, and so does splitting it by the next letter. The path
+# prefix returns the booking URLs, including ones whose name= param is not first.
 HTML_PREFIXES = (
-    "booking.moego.pet/ol/landing?name=",
-    "booking.moego.pet/ol/book?name=",
+    "booking.moego.pet/ol/landing",
+    "booking.moego.pet/ol/book",
 )
 
 
@@ -126,33 +129,42 @@ def hits_from_html(html: str, page_url: str, source: str = "reverse") -> list[Di
     return dedupe_hits(hits)
 
 
-def iter_commoncrawl_hits(config: Config, client: httpx.Client, limiter: RateLimiter) -> Iterator[DiscoveryHit]:
+def collect_commoncrawl_hits(
+    config: Config, client: httpx.Client, limiter: RateLimiter
+) -> tuple[list[DiscoveryHit], dict]:
     discover = config.section("discover")
     crawl_count = int(discover.get("commoncrawl_crawls") or 3)
     max_pages = int(discover.get("commoncrawl_max_pages") or 2)
     split = bool(discover.get("commoncrawl_split_on_timeout", True))
     retries = int(discover.get("commoncrawl_retries") or 1)
     split_budget = 1 if split else 0
+    meta: dict[str, int] = {"crawls": 0, "index_errors": 0}
 
     crawls = _crawl_ids(client, limiter, retries, crawl_count)
     if not crawls:
         logger.warning("Common Crawl index list was unavailable")
-        return
+        meta["index_errors"] = 1
+        return [], meta
 
+    found: list[DiscoveryHit] = []
     for crawl_id in crawls:
+        meta["crawls"] += 1
         api = f"https://index.commoncrawl.org/{crawl_id}-index"
         failures = 0
         for prefix in HTML_PREFIXES:
-            found, failed, did_split = _collect_prefix(
+            prefix_hits, failed, did_split = _collect_prefix(
                 client, limiter, api, prefix, max_pages, retries, split_budget > 0
             )
             if did_split:
                 split_budget = 0
+            if failed:
+                meta["index_errors"] += 1
             failures = failures + 1 if failed else 0
-            yield from found
+            found.extend(prefix_hits)
             if failures >= 2:
                 logger.error("Common Crawl kept returning errors for %s; leaving that crawl", crawl_id)
                 break
+    return found, meta
 
 
 def _crawl_ids(client: httpx.Client, limiter: RateLimiter, retries: int, limit: int) -> list[str]:

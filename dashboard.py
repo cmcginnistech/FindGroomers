@@ -99,7 +99,8 @@ def _capture_panel(config: Config) -> None:
     with st.expander("Capture leads", expanded=True):
         st.caption(
             "Finds public MoeGo booking pages, opens each one, and saves the business info a visitor can see. "
-            "Seeds and Common Crawl need no API key. Search needs a SerpAPI or Brave key in Secrets or .env."
+            "Seeds and Common Crawl need no API key. Search needs a SerpAPI or Brave key in Secrets or .env. "
+            "The state box applies to search only. Common Crawl returns every booking page in its index."
         )
         if on_cloud:
             st.caption(
