@@ -1,0 +1,151 @@
+{
+  "slug": "SitPrettyMobileGrooming",
+  "booking_url": "https://booking.moego.pet/ol/landing?name=SitPrettyMobileGrooming",
+  "title": "Online booking - Sit Pretty Express Grooming",
+  "meta_description": "Home salon grooming in Bradenton.",
+  "og_image": "https://cdn.example.com/sitpretty.png",
+  "body_text": "Sit Pretty Express Grooming Contact 616 523 3398",
+  "links": [],
+  "responses": {
+    "business_info": {
+      "businessInfo": {
+        "isEnable": 1,
+        "isAvailable": true,
+        "setting": {
+          "isEnable": 1,
+          "bookOnlineName": "SitPrettyMobileGrooming",
+          "acceptClient": 3,
+          "isByRadius": 1,
+          "maxAvailableDist": 15,
+          "isByZipcode": 1,
+          "zipCodes": "34208,34210",
+          "depositType": 0,
+          "depositPercentage": 30,
+          "depositAmount": 20,
+          "enableNoShowFee": 0,
+          "noShowFee": 0,
+          "cancellationPolicy": "",
+          "description": "My regular client list is full and not accepting new clients at this time."
+        }
+      }
+    },
+    "preference": {
+      "businessName": "Sit Pretty Express Grooming",
+      "phoneNumber": "6165233398",
+      "website": "",
+      "address": "4850 50th ST W, Bradenton, Florida, USA, 34210",
+      "address1": "5102 2nd Ave W",
+      "addressCity": "Bradenton",
+      "addressState": "FL",
+      "addressZipcode": "34209",
+      "facebook": "Facebook.com/sitprettyllc",
+      "instagram": "",
+      "tiktok": "",
+      "currencySymbol": "$",
+      "bookOnlineName": "SitPrettyMobileGrooming",
+      "ownerEmail": "owner@secret.example"
+    },
+    "profile": {
+      "profile": {
+        "businessName": "Sit Pretty Express Grooming",
+        "phoneNumber": "6165233398",
+        "businessEmail": null,
+        "website": "",
+        "facebook": "Facebook.com/sitprettyllc",
+        "description": "Home salon grooming. House-call visits are also offered for existing mobile clients."
+      }
+    },
+    "config": {
+      "pageComponents": [
+        {
+          "component": "aboutUs",
+          "text": "Home salon grooming. House-call visits are also offered for existing mobile clients."
+        },
+        {"component": "contact", "phone": "6165233398"},
+        {
+          "component": "welcomePageMessage",
+          "text": "CAN'T OFFER MOBILE GROOMING AT THIS TIME. PLEASE TEXT 941-840-2936 FOR INFO!"
+        },
+        {
+          "component": "businessHours",
+          "workingHours": {
+            "monday": [{"startTime": 600, "endTime": 1020}],
+            "tuesday": [{"startTime": 600, "endTime": 1020}],
+            "wednesday": [{"startTime": 570, "endTime": 1020}],
+            "thursday": [{"startTime": 600, "endTime": 1020}],
+            "friday": [{"startTime": 600, "endTime": 1020}],
+            "saturday": [],
+            "sunday": []
+          }
+        }
+      ]
+    },
+    "offerings": {
+      "serviceCategories": [
+        {
+          "name": "Home Salon",
+          "services": [
+            {
+              "showPrice": 1,
+              "serviceBasicInfo": {
+                "name": "Nail Trim (Home Salon)",
+                "price": 15,
+                "duration": 10,
+                "description": "Basic Nail Trim",
+                "inactive": false,
+                "serviceItemType": 1,
+                "availableStaffs": {"isAllAvailable": true, "ids": ["109396"]}
+              }
+            },
+            {
+              "showPrice": 2,
+              "serviceBasicInfo": {
+                "name": "Cat Shave Down",
+                "price": 125,
+                "duration": 60,
+                "description": "Full shave",
+                "inactive": false,
+                "serviceItemType": 1,
+                "availableStaffs": {"ids": ["109396"]}
+              }
+            },
+            {
+              "showPrice": 1,
+              "serviceBasicInfo": {
+                "name": "Hidden service",
+                "price": 1,
+                "inactive": true,
+                "availableStaffs": {"ids": ["999"]}
+              }
+            }
+          ]
+        }
+      ],
+      "addonCategories": [
+        {
+          "name": "Add-ons",
+          "services": [
+            {
+              "showPrice": 1,
+              "serviceBasicInfo": {
+                "name": "Teeth Brushing",
+                "price": 10,
+                "inactive": false,
+                "availableStaffs": {"ids": []}
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "care_types": {"bookingCareTypes": [{"name": "Grooming", "serviceItemType": 1}]},
+    "accepted_customer_types": {
+      "acceptCustomerTypes": [{"serviceItemType": 1, "acceptCustomerType": 3}]
+    },
+    "service_item_types": {"serviceItemTypes": [1]},
+    "zipcodes": [
+      {"zipCode": "34208", "placeName": "Bradenton", "stateAbbreviation": "FL"}
+    ],
+    "packages": {"packages": []}
+  }
+}

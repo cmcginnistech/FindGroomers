@@ -1,0 +1,3 @@
+# One slug or one booking URL per line. Blank lines and # comments are ignored.
+# Case does not matter for dedupe; the first mixed-case form is kept for the URL.
+SitPrettyMobileGrooming

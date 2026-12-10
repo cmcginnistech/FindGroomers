@@ -1,0 +1,6 @@
+{"url": "https://booking.moego.pet/ol/landing?name=SitPrettyMobileGrooming", "status": "200", "mime": "text/html", "timestamp": "20260101000000"}
+{"url": "https://booking.moego.pet/ol/landing?name=sitprettymobilegrooming", "status": "200", "mime": "text/html", "timestamp": "20260102000000"}
+{"url": "https://booking.moego.pet/ol/OtherShop/book", "status": "200", "mime": "text/html", "timestamp": "20260103000000"}
+{"url": "https://booking.moego.pet/ol/landing?name=MissingShop", "status": "404", "mime": "text/html", "timestamp": "20260104000000"}
+{"url": "https://example.com/pricing", "status": "200", "mime": "text/html", "timestamp": "20260105000000"}
+{"url": "https://cdn.example.com/logo.png", "status": "200", "mime": "image/png", "timestamp": "20260106000000"}

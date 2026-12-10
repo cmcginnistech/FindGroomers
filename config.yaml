@@ -1,0 +1,82 @@
+identity:
+  # Put a mailbox you actually read here, or set CONTACT_EMAIL in .env.
+  # It is sent in the User-Agent so site owners can reach you.
+  contact_email: you@example.com
+
+product:
+  # Pitch notes are filled from this template. No LLM is required.
+  name: YourApp
+  pitch_template: "{summary} — pitch {product_name}: {feature}."
+  features:
+    no_website: "a booking page on their own domain, with deposits and reminders"
+    mobile: "route-aware scheduling for mobile and house-call grooming"
+    no_email: "a booking link they can text to clients"
+    large_menu: "a clearer service menu than a long MoeGo list"
+    default: "online booking, deposits, and client reminders in one place"
+
+politeness:
+  min_interval_seconds: 2.5
+  jitter_seconds: 1.0
+  max_concurrency_moego: 2
+  max_retries: 3
+  backoff_base_seconds: 2
+  stop_after_consecutive_blocks: 3
+  user_agent_template: "MoeGoLeads/0.1 (public business contact research; +mailto:{email})"
+
+verify:
+  skip_if_checked_within_days: 14
+  navigation_timeout_ms: 45000
+  network_idle_timeout_ms: 15000
+  body_text_limit: 12000
+
+discover:
+  # auto uses SerpAPI when SERPAPI_API_KEY is set, otherwise Brave.
+  search_provider: auto
+  search_max_pages: 1
+  search_query_cap: 30
+  commoncrawl_crawls: 3
+  commoncrawl_max_pages: 2
+  commoncrawl_timeout_seconds: 45
+  commoncrawl_retries: 1
+  commoncrawl_split_on_timeout: true
+  footprints:
+    - "site:booking.moego.pet/ol"
+    - '"Powered by MoeGo"'
+    - '"booking.moego.pet" grooming'
+  keywords:
+    - mobile grooming
+    - dog grooming
+    - pet salon
+    - boarding
+    - daycare
+  locations_file: locations.yaml
+  seeds_file: seeds.txt
+
+enrich:
+  skip_if_checked_within_days: 14
+  respect_robots: true
+  request_timeout_seconds: 20
+  # Hunter runs only when HUNTER_API_KEY is set. Generic addresses only.
+  hunter_enabled: true
+
+score:
+  email: 25
+  phone: 15
+  website: 10
+  active_booking: 15
+  per_service: 1
+  service_cap: 15
+  per_staff: 3
+  staff_cap: 10
+  mobile: 10
+  salon_only: 4
+  social: 5
+  boarding_or_daycare: 6
+
+storage:
+  database: data/leads.sqlite
+  raw_dir: data/raw
+  export_dir: data/exports
+
+export:
+  filename_stem: leads
