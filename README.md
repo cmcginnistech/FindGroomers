@@ -106,6 +106,20 @@ business to read the fields and pitch note, then set a status
 That write goes back to SQLite. Checking "Do not contact" sets the flag that
 exports honor.
 
+## Streamlit Community Cloud
+
+Create the app at [share.streamlit.io](https://share.streamlit.io) with:
+
+- Repository: `cmcginnistech/FindGroomers`
+- Branch: `main`
+- Main file path: `dashboard.py`
+
+`requirements.txt` is what Community Cloud installs. The crawl stays on your
+machine: Playwright and the lead database are not part of the hosted app.
+`data/` and `.env` are not in the repository, so the hosted dashboard starts
+empty, and outreach notes saved there are wiped when the app redeploys. Keep
+the working database local.
+
 ## Politeness
 
 Defaults live in `config.yaml`:
