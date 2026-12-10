@@ -115,10 +115,10 @@ Create the app at [share.streamlit.io](https://share.streamlit.io) with:
 - Main file path: `dashboard.py`
 
 `requirements.txt` is what Community Cloud installs. The crawl stays on your
-machine: Playwright and the lead database are not part of the hosted app.
-`data/` and `.env` are not in the repository, so the hosted dashboard starts
-empty, and outreach notes saved there are wiped when the app redeploys. Keep
-the working database local.
+machine. The hosted dashboard reads the committed `data/leads.sqlite`. After
+you add leads locally, commit that file again so the next deploy picks them up.
+`.env` and `data/raw/` stay off GitHub. Outreach notes saved only on the hosted
+app are wiped when the app redeploys.
 
 ## Politeness
 

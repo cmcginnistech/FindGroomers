@@ -6,11 +6,13 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
-data/
+data/*
+!data/leads.sqlite
 _probe_out/
 _probe_*.py
 _probe_*.html
 *.sqlite
+!data/leads.sqlite
 *.sqlite3
 .streamlit/
 dist/
