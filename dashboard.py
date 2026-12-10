@@ -46,7 +46,7 @@ def main() -> None:
     if config.database_path.exists():
         with Session(get_engine(config)) as session:
             businesses = list(session.exec(select(Business)).all())
-    _capture_panel(config, has_businesses=bool(businesses))
+    _capture_panel(config)
     if not businesses:
         st.info("No leads yet. Use Capture leads above to find booking pages and save them.")
         return
@@ -94,9 +94,9 @@ def main() -> None:
     _detail(config, selected)
 
 
-def _capture_panel(config: Config, has_businesses: bool) -> None:
+def _capture_panel(config: Config) -> None:
     on_cloud = on_streamlit_cloud()
-    with st.expander("Capture leads", expanded=not has_businesses):
+    with st.expander("Capture leads", expanded=True):
         st.caption(
             "Finds public MoeGo booking pages, opens each one, and saves the business info a visitor can see. "
             "Seeds and Common Crawl need no API key. Search needs a SerpAPI or Brave key in Secrets or .env."
